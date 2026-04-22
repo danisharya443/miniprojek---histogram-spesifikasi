@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Histogram Spesifikasi Lengkap - Pengolahan Citra Digital</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 2.8em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 1.2em;
+      }
+
+      .section-title {
+        background: #333;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 4px;
+        margin: 30px 0 20px 0;
+        font-size: 1.3em;
+        font-weight: bold;
+      }
+
+      .upload-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .upload-box {
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        padding: 35px;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: #f9f9f9;
+        position: relative;
+      }
+
+      .upload-box:hover {
+        border-color: #999;
+        background: #f0f0f0;
+      }
+
+      .upload-box h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.4em;
+      }
+
+      .upload-box p {
+        color: #888;
+        margin-bottom: 20px;
+      }
+
+      .upload-box input[type="file"] {
+        display: none;
+      }
+
+      .upload-btn {
+        background: #666;
+        color: white;
+        padding: 14px 35px;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-block;
+        font-weight: bold;
+        transition: all 0.3s;
+        border: none;
+        font-size: 1.05em;
+      }
+
+      .upload-btn:hover {
+        background: #555;
+      }
+
+      .image-preview {
+        margin-top: 20px;
+        max-width: 100%;
+        max-height: 280px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        display: none;
+        border: 2px solid #e0e0e0;
+      }
+
+      .canvas-container {
+        margin-top: 20px;
+        display: none;
+      }
+
+      .canvas-container canvas {
+        max-width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .process-btn {
+        background: #333;
+        color: white;
+        padding: 18px 60px;
+        border: none;
+        border-radius: 4px;
+        font-size: 1.3em;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 30px auto;
+        display: block;
+        transition: all 0.3s;
+      }
+
+      .process-btn:hover:not(:disabled) {
+        background: #222;
+      }
+
+      .process-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .loading-spinner {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Image Comparison Grid */
+      .image-comparison {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin: 30px 0;
+      }
+
+      .image-card {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #ddd;
+        transition: transform 0.3s;
+      }
+
+      .image-card:hover {
+        transform: translateY(-2px);
+      }
+
+      .image-card h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .image-card img,
+      .image-card canvas {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+      }
+
+      .image-card .label {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: bold;
+      }
+
+      .label-source {
+        background: #ddd;
+        color: #333;
+      }
+      .label-target {
+        background: #ccc;
+        color: #333;
+      }
+      .label-result {
+        background: #bbb;
+        color: #333;
+      }
+
+      /* Stats Grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 15px;
+        margin: 25px 0;
+      }
+
+      .stat-card {
+        background: #f9f9f9;
+        padding: 20px 15px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border-top: 3px solid #666;
+        transition: transform 0.2s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-2px);
+      }
+
+      .stat-card h4 {
+        color: #888;
+        font-size: 0.85em;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .stat-card p {
+        color: #333;
+        font-size: 1.6em;
+        font-weight: bold;
+      }
+
+      .stat-card.source {
+        border-top-color: #666;
+      }
+      .stat-card.target {
+        border-top-color: #777;
+      }
+      .stat-card.result {
+        border-top-color: #888;
+      }
+
+      /* Histogram Section */
+      .histogram-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin: 25px 0;
+      }
+
+      .histogram-card {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #ddd;
+      }
+
+      .histogram-card h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.15em;
+        text-align: center;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .histogram-card canvas {
+        width: 100%;
+        height: 220px;
+        background: #fafafa;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+      }
+
+      /* RGB Histograms */
+      .rgb-histograms {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin: 25px 0;
+      }
+
+      .rgb-card {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .rgb-card h4 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+      }
+
+      .rgb-card.red h4 {
+        color: #333;
+      }
+      .rgb-card.green h4 {
+        color: #333;
+      }
+      .rgb-card.blue h4 {
+        color: #333;
+      }
+
+      .rgb-card canvas {
+        width: 100%;
+        height: 180px;
+        background: #fafafa;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+      }
+
+      /* CDF Section */
+      .cdf-section {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 25px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .cdf-section h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+        text-align: center;
+      }
+
+      .cdf-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .cdf-card canvas {
+        width: 100%;
+        height: 200px;
+        background: #fafafa;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+      }
+
+      /* Lookup Table Section */
+      .lookup-section {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 25px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .lookup-section h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+        text-align: center;
+      }
+
+      .lookup-table-container {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+      }
+
+      .lookup-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9em;
+      }
+
+      .lookup-table th {
+        background: #666;
+        color: white;
+        padding: 12px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+      }
+
+      .lookup-table td {
+        padding: 8px 12px;
+        text-align: center;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .lookup-table tr:nth-child(even) {
+        background: #f8f9ff;
+      }
+
+      .lookup-table tr:hover {
+        background: #e8eaff;
+      }
+
+      /* Comparison Table */
+      .comparison-table-container {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 25px;
+        margin: 25px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .comparison-table-container h4 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+        text-align: center;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95em;
+      }
+
+      .comparison-table th {
+        background: #666;
+        color: white;
+        padding: 14px;
+        text-align: center;
+      }
+
+      .comparison-table td {
+        padding: 12px 14px;
+        text-align: center;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .comparison-table tr:nth-child(even) {
+        background: #f8f9ff;
+      }
+
+      .comparison-table tr:hover {
+        background: #e8eaff;
+      }
+
+      /* Download Button */
+      .download-btn {
+        background: #666;
+        color: white;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 4px;
+        font-size: 1.1em;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 20px auto;
+        display: block;
+        transition: all 0.3s;
+      }
+
+      .download-btn:hover {
+        background: #555;
+      }
+
+      /* Info Box */
+      .info-box {
+        background: #e0e0e0;
+        border-left: 4px solid #666;
+        padding: 20px;
+        margin: 25px 0;
+        border-radius: 4px;
+      }
+
+      .info-box h4 {
+        color: #1565c0;
+        margin-bottom: 8px;
+        font-size: 1.1em;
+      }
+
+      .info-box p {
+        color: #424242;
+        font-size: 1em;
+        line-height: 1.6;
+      }
+
+      /* Process Steps */
+      .steps-container {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin: 25px 0;
+      }
+
+      .step-card {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #ddd;
+        transition: all 0.3s;
+      }
+
+      .step-card:hover {
+        background: #f0f0f0;
+      }
+
+      .step-number {
+        width: 40px;
+        height: 40px;
+        background: #666;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-weight: bold;
+        font-size: 1.2em;
+      }
+
+      .step-card h5 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1em;
+      }
+
+      .step-card p {
+        color: #888;
+        font-size: 0.9em;
+        line-height: 1.5;
+      }
+
+      /* Hidden by default */
+      .result-content {
+        display: none;
+      }
+
+      @media (max-width: 1200px) {
+        .image-comparison,
+        .histogram-grid,
+        .cdf-grid,
+        .rgb-histograms {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .steps-container {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .upload-section,
+        .stats-grid,
+        .steps-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Histogram Spesifikasi Lengkap</h1>
+      <p class="subtitle">
+        Program Histogram Matching Detail untuk Pengolahan Citra Digital
+      </p>
+
+      <!-- Upload Section -->
+      <div class="section-title">Upload Gambar</div>
+      <div class="upload-section">
+        <div class="upload-box" id="box1">
+          <h3>Gambar Asli (Source)</h3>
+          <p>Upload gambar yang ingin diubah histogramnya</p>
+          <label for="image1" class="upload-btn">Pilih Gambar</label>
+          <input
+            type="file"
+            id="image1"
+            accept="image/*"
+            onchange="handleImageUpload(event, 1)"
+          />
+          <img id="preview1" class="image-preview" alt="Preview Gambar Asli" />
+          <div class="canvas-container" id="canvasContainer1">
+            <canvas id="canvas1"></canvas>
+          </div>
+        </div>
+
+        <div class="upload-box" id="box2">
+          <h3>Gambar Target (Reference)</h3>
+          <p>Upload gambar target yang histogramnya ingin ditiru</p>
+          <label for="image2" class="upload-btn">Pilih Gambar</label>
+          <input
+            type="file"
+            id="image2"
+            accept="image/*"
+            onchange="handleImageUpload(event, 2)"
+          />
+          <img
+            id="preview2"
+            class="image-preview"
+            alt="Preview Gambar Target"
+          />
+          <div class="canvas-container" id="canvasContainer2">
+            <canvas id="canvas2"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" id="infoBox">
+        <h4>Informasi</h4>
+        <p id="infoText">Silakan upload kedua gambar terlebih dahulu.</p>
+      </div>
+
+      <button
+        class="process-btn"
+        id="processBtn"
+        onclick="processHistogramMatching()"
+        disabled
+      >
+        Proses Histogram Matching
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Sedang memproses histogram spesifikasi...</p>
+      </div>
+
+      <!-- Result Content -->
+      <div class="result-content" id="resultContent">
+        <!-- Image Comparison -->
+        <div class="section-title">Perbandingan Gambar</div>
+        <div class="image-comparison">
+          <div class="image-card">
+            <h4>Gambar Asli (Source)</h4>
+            <canvas id="resultSource"></canvas>
+            <span class="label label-source">Original</span>
+          </div>
+          <div class="image-card">
+            <h4>Gambar Target (Reference)</h4>
+            <canvas id="resultTarget"></canvas>
+            <span class="label label-target">Target</span>
+          </div>
+          <div class="image-card">
+            <h4>Hasil Histogram Matching</h4>
+            <canvas id="resultFinal"></canvas>
+            <span class="label label-result">Result</span>
+          </div>
+        </div>
+
+        <button class="download-btn" onclick="downloadResult()">
+          Download Hasil Gambar
+        </button>
+
+        <!-- Statistics -->
+        <div class="section-title">Statistik Histogram</div>
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Grayscale Histograms -->
+        <div class="section-title">Histogram Grayscale</div>
+        <div class="histogram-grid">
+          <div class="histogram-card">
+            <h4>Histogram Gambar Asli</h4>
+            <canvas id="hist1" width="450" height="250"></canvas>
+          </div>
+          <div class="histogram-card">
+            <h4>Histogram Gambar Target</h4>
+            <canvas id="hist2" width="450" height="250"></canvas>
+          </div>
+          <div class="histogram-card">
+            <h4>Histogram Hasil</h4>
+            <canvas id="histResult" width="450" height="250"></canvas>
+          </div>
+        </div>
+
+        <!-- RGB Histograms -->
+        <div class="section-title">Histogram RGB (Red, Green, Blue)</div>
+        <div class="rgb-histograms" id="rgbHistograms"></div>
+
+        <!-- CDF Comparison -->
+        <div class="section-title">Cumulative Distribution Function (CDF)</div>
+        <div class="cdf-section">
+          <div class="cdf-grid">
+            <div class="cdf-card">
+              <h4
+                style="text-align: center; margin-bottom: 10px; color: #2196f3"
+              >
+                CDF Gambar Asli
+              </h4>
+              <canvas id="cdf1" width="450" height="220"></canvas>
+            </div>
+            <div class="cdf-card">
+              <h4
+                style="text-align: center; margin-bottom: 10px; color: #e91e63"
+              >
+                CDF Gambar Target
+              </h4>
+              <canvas id="cdf2" width="450" height="220"></canvas>
+            </div>
+            <div class="cdf-card">
+              <h4
+                style="text-align: center; margin-bottom: 10px; color: #4caf50"
+              >
+                CDF Hasil
+              </h4>
+              <canvas id="cdfResult" width="450" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lookup Table -->
+        <div class="section-title">Lookup Table (Mapping)</div>
+        <div class="lookup-section">
+          <h4>Tabel Mapping: Nilai Asli → Nilai Baru</h4>
+          <div class="lookup-table-container">
+            <table class="lookup-table" id="lookupTable">
+              <thead>
+                <tr>
+                  <th>Nilai Asli (0-255)</th>
+                  <th>CDF Asli</th>
+                  <th>CDF Target Terdekat</th>
+                  <th>Nilai Hasil (Mapping)</th>
+                  <th>Frekuensi Asli</th>
+                </tr>
+              </thead>
+              <tbody id="lookupTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="section-title">Tabel Perbandingan Detail</div>
+        <div class="comparison-table-container">
+          <h4>Perbandingan Histogram per Rentang Intensitas</h4>
+          <div class="lookup-table-container">
+            <table class="comparison-table" id="comparisonTable">
+              <thead>
+                <tr>
+                  <th>Rentang</th>
+                  <th>Frek. Asli</th>
+                  <th>Frek. Target</th>
+                  <th>Frek. Hasil</th>
+                  <th>% Perubahan</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Process Steps -->
+        <div class="section-title">Langkah-Langkah Proses</div>
+        <div class="steps-container">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h5>Konversi Grayscale</h5>
+            <p>Ubah gambar ke grayscale: 0.299R + 0.587G + 0.114B</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h5>Hitung Histogram</h5>
+            <p>Hitung frekuensi kemunculan setiap nilai intensitas 0-255</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h5>Hitung CDF</h5>
+            <p>Hitung Cumulative Distribution Function dan normalisasi</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">4</div>
+            <h5>Mapping</h5>
+            <p>Cocokkan CDF asli ke CDF target untuk membuat lookup table</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let imgData1 = null;
+      let imgData2 = null;
+      let processedResult = null;
+      let lookupTableData = null;
+
+      function handleImageUpload(event, num) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const preview = document.getElementById(`preview${num}`);
+            const canvasContainer = document.getElementById(
+              `canvasContainer${num}`,
+            );
+            const canvas = document.getElementById(`canvas${num}`);
+            const ctx = canvas.getContext("2d");
+
+            preview.src = e.target.result;
+            preview.style.display = "block";
+
+            const maxSize = 500;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxSize || height > maxSize) {
+              const ratio = Math.min(maxSize / width, maxSize / height);
+              width *= ratio;
+              height *= ratio;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvasContainer.style.display = "block";
+
+            const imageData = ctx.getImageData(0, 0, width, height);
+            if (num === 1) {
+              imgData1 = imageData;
+            } else {
+              imgData2 = imageData;
+            }
+
+            checkReady();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function checkReady() {
+        const infoBox = document.getElementById("infoBox");
+        const infoText = document.getElementById("infoText");
+        const processBtn = document.getElementById("processBtn");
+
+        infoBox.style.display = "block";
+
+        if (imgData1 && imgData2) {
+          infoText.innerHTML =
+            '✅ <strong>Kedua gambar sudah diupload!</strong><br>Klik tombol "Proses Histogram Matching" untuk melihat hasil lengkap.';
+          processBtn.disabled = false;
+        } else if (imgData1) {
+          infoText.innerHTML =
+            "⏳ <strong>Gambar asli sudah diupload.</strong><br>Silakan upload gambar target.";
+        } else if (imgData2) {
+          infoText.innerHTML =
+            "⏳ <strong>Gambar target sudah diupload.</strong><br>Silakan upload gambar asli.";
+        }
+      }
+
+      function getHistogram(imageData, channel = "gray") {
+        const histogram = new Array(256).fill(0);
+        const data = imageData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+          let value;
+          if (channel === "red") value = data[i];
+          else if (channel === "green") value = data[i + 1];
+          else if (channel === "blue") value = data[i + 2];
+          else
+            value = Math.round(
+              0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2],
+            );
+          histogram[value]++;
+        }
+        return histogram;
+      }
+
+      function getCDF(histogram) {
+        const cdf = new Array(256).fill(0);
+        cdf[0] = histogram[0];
+        for (let i = 1; i < 256; i++) {
+          cdf[i] = cdf[i - 1] + histogram[i];
+        }
+        const total = cdf[255];
+        return cdf.map((val) => val / total);
+      }
+
+      function getNormalizedCDF(histogram) {
+        const cdf = getCDF(histogram);
+        return cdf.map((val) => Math.round(val * 255));
+      }
+
+      function drawHistogram(
+        canvasId,
+        histogram,
+        color = "#667eea",
+        fillColor = null,
+      ) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.fillStyle = "#fafafa";
+        ctx.fillRect(0, 0, width, height);
+
+        const maxVal = Math.max(...histogram);
+        const barWidth = width / 256;
+        const paddingBottom = 25;
+        const chartHeight = height - paddingBottom - 10;
+
+        // Draw bars
+        ctx.fillStyle = fillColor || color;
+        for (let i = 0; i < 256; i++) {
+          const barHeight = (histogram[i] / maxVal) * chartHeight;
+          const x = i * barWidth;
+          const y = height - barHeight - paddingBottom;
+          ctx.fillRect(x, y, barWidth - 0.5, barHeight);
+        }
+
+        // Draw axes
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, height - paddingBottom);
+        ctx.lineTo(width, height - paddingBottom);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, height - paddingBottom);
+        ctx.lineTo(0, 5);
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = "#666";
+        ctx.font = "bold 11px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("0", 15, height - 8);
+        ctx.fillText("64", width * 0.25, height - 8);
+        ctx.fillText("128", width * 0.5, height - 8);
+        ctx.fillText("192", width * 0.75, height - 8);
+        ctx.fillText("255", width - 15, height - 8);
+
+        // Title
+        ctx.fillStyle = "#333";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(`Max: ${maxVal.toLocaleString()}`, width / 2, 15);
+      }
+
+      function drawCDF(canvasId, cdf, color = "#667eea") {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.fillStyle = "#fafafa";
+        ctx.fillRect(0, 0, width, height);
+
+        const paddingBottom = 25;
+        const paddingLeft = 30;
+        const chartWidth = width - paddingLeft - 10;
+        const chartHeight = height - paddingBottom - 15;
+
+        // Draw CDF line
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        for (let i = 0; i < 256; i++) {
+          const x = paddingLeft + (i / 255) * chartWidth;
+          const y = height - paddingBottom - cdf[i] * chartHeight;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Fill area under curve
+        ctx.fillStyle = color + "33";
+        ctx.lineTo(paddingLeft + chartWidth, height - paddingBottom);
+        ctx.lineTo(paddingLeft, height - paddingBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Axes
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, height - paddingBottom);
+        ctx.lineTo(width - 5, height - paddingBottom);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, height - paddingBottom);
+        ctx.lineTo(paddingLeft, 10);
+        ctx.stroke();
+
+        // Labels X
+        ctx.fillStyle = "#666";
+        ctx.font = "bold 10px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("0", paddingLeft, height - 8);
+        ctx.fillText("128", paddingLeft + chartWidth / 2, height - 8);
+        ctx.fillText("255", width - 15, height - 8);
+
+        // Labels Y
+        ctx.textAlign = "right";
+        ctx.fillText("0.0", paddingLeft - 5, height - paddingBottom);
+        ctx.fillText(
+          "0.5",
+          paddingLeft - 5,
+          height - paddingBottom - chartHeight / 2 + 4,
+        );
+        ctx.fillText("1.0", paddingLeft - 5, 20);
+      }
+
+      function drawRGBHistograms(
+        histR1,
+        histG1,
+        histB1,
+        histR2,
+        histG2,
+        histB2,
+        histRR,
+        histGR,
+        histBR,
+      ) {
+        const container = document.getElementById("rgbHistograms");
+        container.innerHTML = "";
+
+        const channels = [
+          { name: "Red", color: "#f44336", h1: histR1, h2: histR2, hr: histRR },
+          {
+            name: "Green",
+            color: "#4CAF50",
+            h1: histG1,
+            h2: histG2,
+            hr: histGR,
+          },
+          {
+            name: "Blue",
+            color: "#2196F3",
+            h1: histB1,
+            h2: histB2,
+            hr: histBR,
+          },
+        ];
+
+        channels.forEach((ch) => {
+          const div = document.createElement("div");
+          div.className = `rgb-card ${ch.name.toLowerCase()}`;
+          div.innerHTML = `
+                    <h4>Histogram ${ch.name}</h4>
+                    <div style="display: grid; gap: 10px;">
+                        <div>
+                            <small style="color:#666;">Asli</small>
+                            <canvas id="rgb${ch.name}1" width="400" height="120"></canvas>
+                        </div>
+                        <div>
+                            <small style="color:#666;">Target</small>
+                            <canvas id="rgb${ch.name}2" width="400" height="120"></canvas>
+                        </div>
+                        <div>
+                            <small style="color:#666;">Hasil</small>
+                            <canvas id="rgb${ch.name}R" width="400" height="120"></canvas>
+                        </div>
+                    </div>
+                `;
+          container.appendChild(div);
+
+          // Draw after append
+          setTimeout(() => {
+            drawHistogram(`rgb${ch.name}1`, ch.h1, ch.color, ch.color + "55");
+            drawHistogram(`rgb${ch.name}2`, ch.h2, ch.color, ch.color + "55");
+            drawHistogram(`rgb${ch.name}R`, ch.hr, ch.color, ch.color + "55");
+          }, 50);
+        });
+      }
+
+      function processHistogramMatching() {
+        if (!imgData1 || !imgData2) {
+          alert("Silakan upload kedua gambar terlebih dahulu!");
+          return;
+        }
+
+        const loading = document.getElementById("loading");
+        const resultContent = document.getElementById("resultContent");
+        const processBtn = document.getElementById("processBtn");
+
+        loading.style.display = "block";
+        processBtn.disabled = true;
+
+        setTimeout(() => {
+          try {
+            // 1. Hitung histogram grayscale
+            const hist1 = getHistogram(imgData1, "gray");
+            const hist2 = getHistogram(imgData2, "gray");
+
+            // 2. Hitung CDF
+            const cdf1 = getCDF(hist1);
+            const cdf2 = getCDF(hist2);
+            const normCDF1 = getNormalizedCDF(hist1);
+            const normCDF2 = getNormalizedCDF(hist2);
+
+            // 3. Buat lookup table
+            const lookupTable = new Array(256).fill(0);
+            const lookupDetails = [];
+
+            for (let i = 0; i < 256; i++) {
+              let minDiff = Infinity;
+              let bestMatch = 0;
+
+              for (let j = 0; j < 256; j++) {
+                const diff = Math.abs(normCDF1[i] - normCDF2[j]);
+                if (diff < minDiff) {
+                  minDiff = diff;
+                  bestMatch = j;
+                }
+              }
+
+              lookupTable[i] = bestMatch;
+              lookupDetails.push({
+                original: i,
+                cdfOriginal: normCDF1[i],
+                cdfTargetMatch: normCDF2[bestMatch],
+                mapped: bestMatch,
+                frequency: hist1[i],
+              });
+            }
+
+            lookupTableData = lookupDetails;
+
+            // 4. Terapkan ke gambar asli
+            const resultCanvas = document.getElementById("resultFinal");
+            const resultCtx = resultCanvas.getContext("2d");
+            resultCanvas.width = imgData1.width;
+            resultCanvas.height = imgData1.height;
+
+            const resultImageData = resultCtx.createImageData(
+              imgData1.width,
+              imgData1.height,
+            );
+            const srcData = imgData1.data;
+            const dstData = resultImageData.data;
+
+            for (let i = 0; i < srcData.length; i += 4) {
+              const gray = Math.round(
+                0.299 * srcData[i] +
+                  0.587 * srcData[i + 1] +
+                  0.114 * srcData[i + 2],
+              );
+              const newValue = lookupTable[gray];
+
+              dstData[i] = newValue;
+              dstData[i + 1] = newValue;
+              dstData[i + 2] = newValue;
+              dstData[i + 3] = srcData[i + 3];
+            }
+
+            resultCtx.putImageData(resultImageData, 0, 0);
+            processedResult = resultCanvas.toDataURL();
+
+            // 5. Hitung histogram hasil
+            const histResult = getHistogram(resultImageData, "gray");
+
+            // 6. Hitung RGB histograms
+            const histR1 = getHistogram(imgData1, "red");
+            const histG1 = getHistogram(imgData1, "green");
+            const histB1 = getHistogram(imgData1, "blue");
+            const histR2 = getHistogram(imgData2, "red");
+            const histG2 = getHistogram(imgData2, "green");
+            const histB2 = getHistogram(imgData2, "blue");
+            const histRR = getHistogram(resultImageData, "red");
+            const histGR = getHistogram(resultImageData, "green");
+            const histBR = getHistogram(resultImageData, "blue");
+
+            // 7. Draw source and target result images
+            const sourceCanvas = document.getElementById("resultSource");
+            const targetCanvas = document.getElementById("resultTarget");
+            sourceCanvas.width = imgData1.width;
+            sourceCanvas.height = imgData1.height;
+            targetCanvas.width = imgData2.width;
+            targetCanvas.height = imgData2.height;
+            sourceCanvas.getContext("2d").putImageData(imgData1, 0, 0);
+            targetCanvas.getContext("2d").putImageData(imgData2, 0, 0);
+
+            // 8. Show result content
+            resultContent.style.display = "block";
+
+            // 9. Draw histograms
+            setTimeout(() => {
+              drawHistogram("hist1", hist1, "#667eea", "#667eea33");
+              drawHistogram("hist2", hist2, "#f5576c", "#f5576c33");
+              drawHistogram("histResult", histResult, "#4CAF50", "#4CAF5033");
+
+              drawCDF("cdf1", cdf1, "#2196F3");
+              drawCDF("cdf2", cdf2, "#E91E63");
+              drawCDF("cdfResult", getCDF(histResult), "#4CAF50");
+
+              drawRGBHistograms(
+                histR1,
+                histG1,
+                histB1,
+                histR2,
+                histG2,
+                histB2,
+                histRR,
+                histGR,
+                histBR,
+              );
+            }, 100);
+
+            // 10. Display stats
+            displayStats(hist1, hist2, histResult);
+
+            // 11. Fill lookup table
+            fillLookupTable(lookupDetails);
+
+            // 12. Fill comparison table
+            fillComparisonTable(hist1, hist2, histResult);
+
+            loading.style.display = "none";
+            processBtn.disabled = false;
+
+            // Scroll to result
+            setTimeout(() => {
+              resultContent.scrollIntoView({ behavior: "smooth" });
+            }, 200);
+          } catch (error) {
+            console.error(error);
+            alert("Terjadi kesalahan: " + error.message);
+            loading.style.display = "none";
+            processBtn.disabled = false;
+          }
+        }, 150);
+      }
+
+      function displayStats(hist1, hist2, histResult) {
+        const statsGrid = document.getElementById("statsGrid");
+
+        function getMean(hist) {
+          let sum = 0,
+            count = 0;
+          for (let i = 0; i < 256; i++) {
+            sum += i * hist[i];
+            count += hist[i];
+          }
+          return (sum / count).toFixed(2);
+        }
+
+        function getStdDev(hist, mean) {
+          let sum = 0,
+            count = 0;
+          for (let i = 0; i < 256; i++) {
+            sum += hist[i] * Math.pow(i - mean, 2);
+            count += hist[i];
+          }
+          return Math.sqrt(sum / count).toFixed(2);
+        }
+
+        function getMedian(hist) {
+          let count = 0;
+          for (let i = 0; i < 256; i++) count += hist[i];
+          let mid = Math.floor(count / 2);
+          let cumsum = 0;
+          for (let i = 0; i < 256; i++) {
+            cumsum += hist[i];
+            if (cumsum >= mid) return i;
+          }
+          return 0;
+        }
+
+        const mean1 = getMean(hist1);
+        const mean2 = getMean(hist2);
+        const meanR = getMean(histResult);
+
+        const std1 = getStdDev(hist1, mean1);
+        const std2 = getStdDev(hist2, mean2);
+        const stdR = getStdDev(histResult, meanR);
+
+        const med1 = getMedian(hist1);
+        const med2 = getMedian(hist2);
+        const medR = getMedian(histResult);
+
+        statsGrid.innerHTML = `
+                <div class="stat-card source">
+                    <h4>Mean Asli</h4>
+                    <p>${mean1}</p>
+                </div>
+                <div class="stat-card target">
+                    <h4>Mean Target</h4>
+                    <p>${mean2}</p>
+                </div>
+                <div class="stat-card result">
+                    <h4>Mean Hasil</h4>
+                    <p>${meanR}</p>
+                </div>
+                <div class="stat-card source">
+                    <h4>Std Dev Asli</h4>
+                    <p>${std1}</p>
+                </div>
+                <div class="stat-card target">
+                    <h4>Std Dev Target</h4>
+                    <p>${std2}</p>
+                </div>
+                <div class="stat-card result">
+                    <h4>Std Dev Hasil</h4>
+                    <p>${stdR}</p>
+                </div>
+                <div class="stat-card source">
+                    <h4>Median Asli</h4>
+                    <p>${med1}</p>
+                </div>
+                <div class="stat-card target">
+                    <h4>Median Target</h4>
+                    <p>${med2}</p>
+                </div>
+                <div class="stat-card result">
+                    <h4>Median Hasil</h4>
+                    <p>${medR}</p>
+                </div>
+                <div class="stat-card source">
+                    <h4>Pixel Total</h4>
+                    <p>${hist1.reduce((a, b) => a + b, 0).toLocaleString()}</p>
+                </div>
+                <div class="stat-card target">
+                    <h4>Pixel Total</h4>
+                    <p>${hist2.reduce((a, b) => a + b, 0).toLocaleString()}</p>
+                </div>
+                <div class="stat-card result">
+                    <h4>Pixel Total</h4>
+                    <p>${histResult.reduce((a, b) => a + b, 0).toLocaleString()}</p>
+                </div>
+            `;
+      }
+
+      function fillLookupTable(details) {
+        const tbody = document.getElementById("lookupTableBody");
+        tbody.innerHTML = "";
+
+        // Show every 8th value for brevity, plus first and last
+        const indices = [];
+        for (let i = 0; i < 256; i += 8) indices.push(i);
+        if (!indices.includes(255)) indices.push(255);
+
+        indices.forEach((i) => {
+          const d = details[i];
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td><strong>${d.original}</strong></td>
+                    <td>${d.cdfOriginal}</td>
+                    <td>${d.cdfTargetMatch}</td>
+                    <td style="color: #4CAF50; font-weight: bold;">${d.mapped}</td>
+                    <td>${d.frequency.toLocaleString()}</td>
+                `;
+        });
+      }
+
+      function fillComparisonTable(hist1, hist2, histResult) {
+        const tbody = document.getElementById("comparisonTableBody");
+        tbody.innerHTML = "";
+
+        const ranges = [
+          { name: "0 - 31", start: 0, end: 31 },
+          { name: "32 - 63", start: 32, end: 63 },
+          { name: "64 - 95", start: 64, end: 95 },
+          { name: "96 - 127", start: 96, end: 127 },
+          { name: "128 - 159", start: 128, end: 159 },
+          { name: "160 - 191", start: 160, end: 191 },
+          { name: "192 - 223", start: 192, end: 223 },
+          { name: "224 - 255", start: 224, end: 255 },
+        ];
+
+        ranges.forEach((r) => {
+          const f1 = hist1.slice(r.start, r.end + 1).reduce((a, b) => a + b, 0);
+          const f2 = hist2.slice(r.start, r.end + 1).reduce((a, b) => a + b, 0);
+          const fR = histResult
+            .slice(r.start, r.end + 1)
+            .reduce((a, b) => a + b, 0);
+          const change = f1 > 0 ? (((fR - f1) / f1) * 100).toFixed(1) : "0.0";
+          const changeColor =
+            change > 0 ? "#4CAF50" : change < 0 ? "#f44336" : "#666";
+
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td><strong>${r.name}</strong></td>
+                    <td>${f1.toLocaleString()}</td>
+                    <td>${f2.toLocaleString()}</td>
+                    <td>${fR.toLocaleString()}</td>
+                    <td style="color: ${changeColor}; font-weight: bold;">${change > 0 ? "+" : ""}${change}%</td>
+                `;
+        });
+      }
+
+      function downloadResult() {
+        if (!processedResult) {
+          alert("Belum ada hasil untuk didownload!");
+          return;
+        }
+        const link = document.createElement("a");
+        link.download = "histogram-matching-result.png";
+        link.href = processedResult;
+        link.click();
+      }
+    </script>
+  </body>
+</html>
